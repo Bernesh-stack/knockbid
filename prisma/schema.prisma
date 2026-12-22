@@ -1,0 +1,102 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  BUYER
+  SELLER
+}
+
+enum AuctionStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum BidStatus {
+  ACCEPTED
+  REJECTED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String?
+  role          Role      @default(BUYER)
+  createdAt     DateTime  @default(now())
+
+  products      Product[]
+  auctionsSold  Auction[] @relation("SellerAuctions")
+  bids          Bid[]
+  auctionsWon   Auction[] @relation("WinningAuctions")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  title       String
+  description String
+  category    String
+  condition   String
+  images      String[] // Supabase Storage URLs (product-images bucket)
+  createdAt   DateTime @default(now())
+
+  auctions    Auction[]
+
+  @@index([sellerId])
+  @@index([category])
+}
+
+model Auction {
+  id            String        @id @default(cuid())
+  productId     String
+  product       Product       @relation(fields: [productId], references: [id])
+  sellerId      String
+  seller        User          @relation("SellerAuctions", fields: [sellerId], references: [id])
+  startingPrice Int           // minor units
+  currentPrice  Int?          // cached latest accepted bid
+  bidIncrement  Int           // minor units
+  startsAt      DateTime
+  endsAt        DateTime
+  status        AuctionStatus @default(SCHEDULED)
+  winnerId      String?
+  winner        User?         @relation("WinningAuctions", fields: [winnerId], references: [id])
+  createdAt     DateTime      @default(now())
+
+  bids          Bid[]
+  result        AuctionResult?
+
+  @@index([status, endsAt])
+  @@index([sellerId])
+}
+
+model Bid {
+  id        String    @id @default(cuid())
+  auctionId String
+  auction   Auction   @relation(fields: [auctionId], references: [id])
+  bidderId  String
+  bidder    User      @relation(fields: [bidderId], references: [id])
+  amount    Int       // minor units
+  status    BidStatus @default(ACCEPTED)
+  createdAt DateTime  @default(now())
+
+  @@index([auctionId, createdAt])
+  @@index([bidderId])
+}
+
+model AuctionResult {
+  id            String   @id @default(cuid())
+  auctionId     String   @unique
+  auction       Auction  @relation(fields: [auctionId], references: [id])
+  winnerId      String?
+  winningAmount Int?
+  closedAt      DateTime @default(now())
+}
