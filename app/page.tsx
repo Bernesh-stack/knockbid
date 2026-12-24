@@ -1,18 +1,10 @@
 
+import { SiteHeader } from "@/components/layout/site-header";
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-ivory text-navy">
-
-   
-      <nav className="flex items-center justify-between px-8 md:px-16 py-7">
-        <h2 className="font-display text-2xl font-bold tracking-tight">
-          KNOCKBID<span className="text-gold">.</span>
-        </h2>
-
-        <span className="text-sm font-sans tracking-wide">
-          THE ART OF THE AUCTION
-        </span>
-      </nav>
+      <SiteHeader />
 
      
       <section className="px-8 md:px-16 py-24 md:py-32">
