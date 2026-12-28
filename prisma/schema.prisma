@@ -76,21 +76,31 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  products    Product[]
+}
+
 model Product {
   id          String   @id @default(cuid())
   sellerId    String
   seller      User     @relation(fields: [sellerId], references: [id])
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
   title       String
   description String
-  category    String
   condition   String
-  images      String[] // Supabase Storage URLs (product-images bucket)
+  imagePaths  String[] // Supabase Storage paths
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   auctions    Auction[]
 
   @@index([sellerId])
-  @@index([category])
+  @@index([categoryId])
 }
 
 model Auction {

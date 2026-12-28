@@ -3,7 +3,6 @@ import { auth } from "@/lib/(auth)/auth";
 
 export default auth((req) => {
   const isLoggedIn = Boolean(req.auth?.user);
-  const role = req.auth?.user?.role;
   const path = req.nextUrl.pathname;
 
   if (!isLoggedIn) {
@@ -12,14 +11,8 @@ export default auth((req) => {
     return NextResponse.redirect(loginUrl);
   }
 
-  if (path.startsWith("/seller") && role !== "SELLER") {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
-  }
-
-  if (path.startsWith("/dashboard") && role !== "BUYER") {
-    return NextResponse.redirect(new URL("/seller", req.url));
-  }
-
+  // Single account supports both buying and selling.
+  // Ownership is enforced server-side per resource (e.g., getOwnedProduct).
   return NextResponse.next();
 });
 

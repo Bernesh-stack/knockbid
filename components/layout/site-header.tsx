@@ -2,11 +2,13 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import Link from "next/link";
 import { logout } from "@/app/(auth)/actions";
+import { DashboardTopbarControls } from "@/components/layout/dashboard-topbar-controls";
 import { StickyHeaderFrame } from "@/components/layout/sticky-header-frame";
 import { auth } from "@/lib/(auth)/auth";
 
 interface SiteHeaderProps {
   showDiscover?: boolean;
+  showDashboardControls?: boolean;
   fullWidth?: boolean;
 }
 
@@ -17,7 +19,13 @@ function getInitials(name: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
-async function HeaderSession({ showDiscover }: { showDiscover: boolean }) {
+async function HeaderSession({
+  showDiscover,
+  showDashboardControls,
+}: {
+  showDiscover: boolean;
+  showDashboardControls: boolean;
+}) {
   await io();
   const session = await auth();
 
@@ -65,8 +73,14 @@ async function HeaderSession({ showDiscover }: { showDiscover: boolean }) {
   const initials = getInitials(displayName);
 
   return (
-    <div className="flex items-center gap-4 sm:gap-5">
-      {!showDiscover && (
+    <div className="flex items-center gap-3 sm:gap-4">
+      {showDashboardControls && (
+        <DashboardTopbarControls
+          initialMode={isSeller ? "SELLING" : "BUYING"}
+        />
+      )}
+
+      {!showDiscover && !showDashboardControls && (
         <Link
           href={isSeller ? "/seller" : "/dashboard"}
           className="hidden sm:inline font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold hover:opacity-85 transition"
@@ -79,10 +93,10 @@ async function HeaderSession({ showDiscover }: { showDiscover: boolean }) {
         href={isSeller ? "/seller" : "/dashboard"}
         className="flex items-center gap-2.5 hover:opacity-90 transition"
       >
-        <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-gold/90 font-sans text-[10px] font-bold text-navy">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gold font-sans text-[11px] font-bold text-navy">
           {initials}
         </span>
-        <span className="hidden sm:inline font-sans text-xs text-ivory/90">
+        <span className="hidden sm:inline font-sans text-xs font-medium text-ivory/95">
           {displayName}
         </span>
       </Link>
@@ -101,6 +115,7 @@ async function HeaderSession({ showDiscover }: { showDiscover: boolean }) {
 
 export function SiteHeader({
   showDiscover = false,
+  showDashboardControls = false,
   fullWidth = false,
 }: SiteHeaderProps) {
   return (
@@ -151,7 +166,10 @@ export function SiteHeader({
             <span className="font-sans text-xs text-ivory/60">Loading...</span>
           }
         >
-          <HeaderSession showDiscover={showDiscover} />
+          <HeaderSession
+            showDiscover={showDiscover}
+            showDashboardControls={showDashboardControls}
+          />
         </Suspense>
       </nav>
     </StickyHeaderFrame>
