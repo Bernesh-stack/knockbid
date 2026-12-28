@@ -13,8 +13,8 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-ivory text-navy">
-      <SiteHeader />
+    <div className="min-h-screen flex flex-col bg-ivory text-navy">
+      <SiteHeader showDiscover fullWidth />
       <Suspense fallback={null}>
         <BuyerGuard>{children}</BuyerGuard>
       </Suspense>
