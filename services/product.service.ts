@@ -11,6 +11,23 @@ export async function listMyProducts(sellerId: string) {
   });
 }
 
+export async function listAuctionableProducts(sellerId: string) {
+  return prisma.product.findMany({
+    where: {
+      sellerId,
+      auctions: { none: { status: { in: ["SCHEDULED", "ACTIVE"] } } },
+    },
+    select: {
+      id: true,
+      title: true,
+      condition: true,
+      imagePaths: true,
+      category: { select: { name: true } },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
 export async function getOwnedProduct(id: string, sellerId: string) {
   const product = await prisma.product.findUnique({
     where: { id },

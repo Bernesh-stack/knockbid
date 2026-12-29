@@ -51,7 +51,7 @@ export default async function SellerDashboardPage() {
 
         <div className="flex items-center gap-3">
           <Link
-            href="/seller/auctions"
+            href="/seller/auctions/new"
             className="border border-navy/25 bg-white px-4 py-2.5 font-sans text-xs font-semibold text-navy hover:border-navy/60 transition"
           >
             Schedule auction
