@@ -1,13 +1,13 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import Image from "next/image";
 import Link from "next/link";
+import { AuctionCard } from "@/components/auction/AuctionCard";
 import { CountdownTimer } from "@/components/auction/countdown-timer";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
-import {
-  HERO_LOT,
-  LANDING_LIVE_LOTS,
-  formatINR,
-} from "@/lib/data/mock-auctions";
+import { HERO_LOT, formatINR } from "@/lib/data/mock-auctions";
+import { listAuctions } from "@/services/marketplace.service";
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -28,6 +28,58 @@ const HOW_IT_WORKS_STEPS = [
     description: "See the final bid and your result in My bids.",
   },
 ];
+
+function FeaturedSkeleton() {
+  return (
+    <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 animate-pulse">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="space-y-3">
+          <div className="aspect-[4/3] w-full bg-navy/10" />
+          <div className="h-3 w-20 bg-navy/10" />
+          <div className="h-5 w-4/5 bg-navy/10" />
+          <div className="h-6 w-24 bg-navy/10" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+async function FeaturedAuctions() {
+  await io();
+  const [live, all] = await Promise.all([
+    listAuctions({ status: "ACTIVE" }),
+    listAuctions({}),
+  ]);
+  const featured = (live.length >= 3 ? live : all).slice(0, 6);
+
+  if (featured.length === 0) {
+    return (
+      <div className="border border-dashed border-navy/20 bg-white/70 px-6 py-14 text-center">
+        <p className="font-display text-2xl text-navy">
+          New evening lots are being scheduled
+        </p>
+        <p className="mt-2 font-sans text-xs text-navy/65">
+          Check back shortly or list an object for the next 5–10 minute live
+          window.
+        </p>
+        <Link
+          href="/discover"
+          className="mt-6 inline-block bg-navy px-5 py-2.5 font-sans text-xs font-semibold text-ivory hover:opacity-90 transition"
+        >
+          Browse catalogue
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((auction) => (
+        <AuctionCard key={auction.id} auction={auction} />
+      ))}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
@@ -131,49 +183,13 @@ export default function Home() {
                 href="/discover"
                 className="font-sans text-xs font-semibold text-navy/85 hover:text-teal transition"
               >
-                View all 8 lots →
+                View all lots →
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {LANDING_LIVE_LOTS.map((lot) => (
-                <article key={lot.id} className="group flex flex-col">
-                  <Link href="/discover" className="flex flex-col h-full">
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-navy/5">
-                      <Image
-                        src={lot.image}
-                        alt={lot.imageAlt}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                        className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                      />
-                    </div>
-
-                    <div className="mt-3.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-navy/55">
-                      <span>{lot.lotNumber}</span>
-                      <CountdownTimer
-                        initialSeconds={lot.initialSecondsLeft}
-                        className="font-medium text-navy/70"
-                      />
-                    </div>
-
-                    <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-navy group-hover:text-teal transition">
-                      {lot.title}
-                    </h3>
-
-                    <p className="mt-1 font-sans text-xs text-navy/60">
-                      {lot.category} · {lot.city}
-                    </p>
-
-                    <div className="mt-auto pt-4 border-b border-navy/15 pb-3">
-                      <span className="font-sans text-sm font-semibold tabular-nums text-navy">
-                        {formatINR(lot.currentBidPaise)}
-                      </span>
-                    </div>
-                  </Link>
-                </article>
-              ))}
-            </div>
+            <Suspense fallback={<FeaturedSkeleton />}>
+              <FeaturedAuctions />
+            </Suspense>
           </div>
         </section>
 

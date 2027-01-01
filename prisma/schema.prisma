@@ -39,7 +39,8 @@ model User {
   products      Product[]
   auctionsSold  Auction[] @relation("SellerAuctions")
   bids          Bid[]
-  auctionsWon   Auction[] @relation("WinningAuctions")
+  auctionsWon   Auction[]   @relation("WinningAuctions")
+  watchlist     Watchlist[]
 }
 
 model Account {
@@ -121,6 +122,7 @@ model Auction {
 
   bids             Bid[]
   result           AuctionResult?
+  watchlistedBy    Watchlist[]
 
   @@index([status, endAt])
   @@index([sellerId])
@@ -148,4 +150,16 @@ model AuctionResult {
   winnerId      String?
   winningAmount Int?
   closedAt      DateTime @default(now())
+}
+
+model Watchlist {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  auctionId String
+  auction   Auction  @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, auctionId])
+  @@index([userId])
 }
